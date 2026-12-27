@@ -130,7 +130,7 @@ export function AuthBoundary({ children }) {
       domain={domain}
       clientId={clientId}
       authorizationParams={{
-        redirect_uri: window.location.origin,
+        redirect_uri: new URL(import.meta.env.BASE_URL || '/', window.location.origin).href,
         audience,
         scope: `openid profile email ${API_SCOPES}`
       }}
@@ -440,7 +440,7 @@ function AuthLanding({ children, mode, onSignIn, onSignUp }) {
   return (
     <main className="auth-landing">
       <header className="auth-header">
-        <a className="auth-brand" href="/" aria-label="NIT AI home"><BrandLogo /></a>
+        <a className="auth-brand" href={import.meta.env.BASE_URL || '/'} aria-label="NIT AI home"><BrandLogo /></a>
         <nav aria-label="Public navigation">
           <ThemeToggle />
           <a href="#features">Features</a>
@@ -535,7 +535,11 @@ function AuthenticatedSession({ audience, children }) {
   return (
     <AuthContext.Provider value={{
       getAccessToken,
-      logout: () => logout({ logoutParams: { returnTo: window.location.origin } }),
+      logout: () => logout({
+        logoutParams: {
+          returnTo: new URL(import.meta.env.BASE_URL || '/', window.location.origin).href
+        }
+      }),
       user
     }}>
       {children}

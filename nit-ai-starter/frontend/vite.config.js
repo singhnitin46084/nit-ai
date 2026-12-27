@@ -15,8 +15,37 @@ const apiProxy = {
   }
 };
 
+const basePath = process.env.VITE_BASE_PATH || '/';
+const publicAppUrl = (process.env.VITE_PUBLIC_APP_URL || '').replace(/\/+$/, '');
+
+function publicMetaPlugin() {
+  return {
+    name: 'nit-ai-public-meta',
+    transformIndexHtml(html) {
+      let updated = html;
+      if (basePath !== '/') {
+        const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
+        updated = updated.replaceAll(
+          /(href=")\/(manifest\.webmanifest|favicon\.svg|favicon-32\.png|icon-192\.png|apple-touch-icon\.png)"/g,
+          `$1${normalizedBase}$2"`
+        );
+      }
+      if (publicAppUrl) {
+        updated = updated
+          .replaceAll(/content="([^"]*\/)?og-preview\.png"/g, `content="${publicAppUrl}/og-preview.png"`)
+          .replace(
+            '<meta property="og:type" content="website" />',
+            `<meta property="og:type" content="website" />\n    <meta property="og:url" content="${publicAppUrl}/" />`
+          );
+      }
+      return updated;
+    }
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  base: basePath,
+  plugins: [react(), publicMetaPlugin()],
   build: {
     sourcemap: false,
     minify: true
