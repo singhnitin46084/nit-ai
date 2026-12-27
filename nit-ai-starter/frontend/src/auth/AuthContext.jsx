@@ -4,10 +4,12 @@ import { ThemeToggle } from '../theme/ThemeContext.jsx';
 import { BrandLogo } from '../components/BrandLogo.jsx';
 import {
   authenticateLocalUser,
+  getApiBaseUrl,
   getLocalUserSession,
   logoutLocalUser,
   registerLocalUser,
-  resetLocalPassword
+  resetLocalPassword,
+  setCustomApiBaseUrl
 } from '../services/api.js';
 
 export const SOCIAL_CONNECTIONS = [
@@ -111,17 +113,10 @@ export function AuthBoundary({ children }) {
   const audience = import.meta.env.VITE_AUTH0_AUDIENCE;
 
   if (!domain || !clientId || !audience) {
-    if (isLocalOrLanHostname(window.location.hostname)) {
-      return <LocalDevelopmentSession>{children}</LocalDevelopmentSession>;
-    }
     return (
-      <AuthLanding mode="unconfigured">
-        <span className="hero-tag auth-tag">SIGN-IN SETUP</span>
-        <h2>Authentication needs setup</h2>
-        <p className="auth-intro" role="alert">
-          Configure the Auth0 domain, client ID, and API audience before opening NIT AI from this host.
-        </p>
-      </AuthLanding>
+      <LocalDevelopmentSession isPublicHost={!isLocalOrLanHostname(window.location.hostname)}>
+        {children}
+      </LocalDevelopmentSession>
     );
   }
 
@@ -140,12 +135,14 @@ export function AuthBoundary({ children }) {
   );
 }
 
-function LocalDevelopmentSession({ children }) {
+function LocalDevelopmentSession({ children, isPublicHost = false }) {
   const [session, setSession] = useState({ checking: true, token: '', username: '', displayName: '', error: '' });
   const [credentials, setCredentials] = useState({ username: '', displayName: '', password: '', newPassword: '' });
   const [authMode, setAuthMode] = useState('login');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [backendUrlInput, setBackendUrlInput] = useState(() => getApiBaseUrl());
+  const [backendNotice, setBackendNotice] = useState('');
   const getAccessToken = useCallback(async () => session.token, [session.token]);
 
   useEffect(() => {
@@ -409,6 +406,39 @@ function LocalDevelopmentSession({ children }) {
           ))}
         </div>
         <p className="auth-provider-note">Social sign-in uses Auth0 and is enabled after its public application settings are configured. Local account passwords stay in the backend database as one-way hashes.</p>
+        {isPublicHost && (
+          <details className="public-backend-config" open={getApiBaseUrl() === '/api/v1'}>
+            <summary>Connect backend API URL</summary>
+            <p className="field-hint">
+              Enter your HTTPS Spring Boot backend URL (for example, a Cloudflare Tunnel) to sign in from this public host.
+            </p>
+            <div className="password-field-wrap">
+              <input
+                type="url"
+                aria-label="Backend API URL"
+                placeholder="https://api.example.com/api/v1"
+                value={backendUrlInput}
+                onChange={(event) => setBackendUrlInput(event.target.value)}
+              />
+              <button
+                type="button"
+                className="password-visibility-toggle"
+                onClick={() => {
+                  try {
+                    const saved = setCustomApiBaseUrl(backendUrlInput);
+                    setBackendUrlInput(saved);
+                    setBackendNotice(`Connected API endpoint: ${saved}`);
+                  } catch (err) {
+                    setBackendNotice(err.message);
+                  }
+                }}
+              >
+                Save
+              </button>
+            </div>
+            {backendNotice && <p className="field-hint" role="status">{backendNotice}</p>}
+          </details>
+        )}
         {session.error && <p className="auth-error" role="alert">{session.error}</p>}
       </AuthLanding>
     );

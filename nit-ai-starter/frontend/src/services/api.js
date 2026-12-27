@@ -1,5 +1,35 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const DEFAULT_API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '');
+const CUSTOM_API_BASE_STORAGE_KEY = 'nit-ai:api-base-url';
 let accessTokenProvider = null;
+
+export function getApiBaseUrl() {
+  try {
+    const saved = window.localStorage.getItem(CUSTOM_API_BASE_STORAGE_KEY);
+    if (saved) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access errors in restricted contexts.
+  }
+  return DEFAULT_API_BASE_URL;
+}
+
+export function setCustomApiBaseUrl(url) {
+  const trimmed = (url || '').trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    window.localStorage.removeItem(CUSTOM_API_BASE_STORAGE_KEY);
+    return DEFAULT_API_BASE_URL;
+  }
+  let normalized = trimmed;
+  if (!normalized.endsWith('/api/v1')) {
+    normalized = `${normalized}/api/v1`;
+  }
+  if (!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(normalized)) {
+    throw new Error('Backend URL must use https:// (or http://localhost / http://127.0.0.1).');
+  }
+  window.localStorage.setItem(CUSTOM_API_BASE_STORAGE_KEY, normalized);
+  return normalized;
+}
 
 export function setAccessTokenProvider(provider) {
   accessTokenProvider = provider;
@@ -14,7 +44,7 @@ async function apiFetch(url, options = {}) {
 }
 
 export function authenticateLocalUser(username, password) {
-  return requestJson(`${API_BASE_URL}/auth/local/login`, {
+  return requestJson(`${getApiBaseUrl()}/auth/local/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, password })
@@ -22,7 +52,7 @@ export function authenticateLocalUser(username, password) {
 }
 
 export function registerLocalUser(username, displayName, password) {
-  return requestJson(`${API_BASE_URL}/auth/local/register`, {
+  return requestJson(`${getApiBaseUrl()}/auth/local/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, displayName, password })
@@ -30,7 +60,7 @@ export function registerLocalUser(username, displayName, password) {
 }
 
 export function resetLocalPassword(username, currentPassword, newPassword) {
-  return requestJson(`${API_BASE_URL}/auth/local/reset-password`, {
+  return requestJson(`${getApiBaseUrl()}/auth/local/reset-password`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, currentPassword, newPassword })
@@ -38,20 +68,20 @@ export function resetLocalPassword(username, currentPassword, newPassword) {
 }
 
 export function getLocalUserSession(token) {
-  return requestJson(`${API_BASE_URL}/auth/local/session`, {
+  return requestJson(`${getApiBaseUrl()}/auth/local/session`, {
     headers: { Authorization: `Bearer ${token}` }
   });
 }
 
 export function logoutLocalUser(token) {
-  return requestJson(`${API_BASE_URL}/auth/local/logout`, {
+  return requestJson(`${getApiBaseUrl()}/auth/local/logout`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` }
   });
 }
 
 export async function checkBackend() {
-  const response = await fetch(`${API_BASE_URL}/health`);
+  const response = await fetch(`${getApiBaseUrl()}/health`);
   if (!response.ok) {
     throw new Error('Backend health check failed');
   }
@@ -59,11 +89,11 @@ export async function checkBackend() {
 }
 
 export async function getMessages() {
-  return requestJson(`${API_BASE_URL}/messages`);
+  return requestJson(`${getApiBaseUrl()}/messages`);
 }
 
 export function createMessage(message) {
-  return requestJson(`${API_BASE_URL}/messages`, {
+  return requestJson(`${getApiBaseUrl()}/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(message)
@@ -71,7 +101,7 @@ export function createMessage(message) {
 }
 
 export function deleteMessage(id) {
-  return requestJson(`${API_BASE_URL}/messages/${id}`, {
+  return requestJson(`${getApiBaseUrl()}/messages/${id}`, {
     method: 'DELETE'
   });
 }
@@ -97,11 +127,11 @@ async function requestJson(url, options) {
 }
 
 export function getAiProviders() {
-  return requestJson(`${API_BASE_URL}/ai/providers`);
+  return requestJson(`${getApiBaseUrl()}/ai/providers`);
 }
 
 export function sendAiChat(provider, messages) {
-  return requestJson(`${API_BASE_URL}/ai/chat`, {
+  return requestJson(`${getApiBaseUrl()}/ai/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ provider, messages })
@@ -109,7 +139,7 @@ export function sendAiChat(provider, messages) {
 }
 
 export function generateAiImage(provider, prompt, aspectRatio) {
-  return requestJson(`${API_BASE_URL}/ai/image`, {
+  return requestJson(`${getApiBaseUrl()}/ai/image`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ provider, prompt, aspectRatio })
@@ -117,19 +147,19 @@ export function generateAiImage(provider, prompt, aspectRatio) {
 }
 
 export function getChannelStatus() {
-  return requestJson(`${API_BASE_URL}/channels/status`);
+  return requestJson(`${getApiBaseUrl()}/channels/status`);
 }
 
 export function getRecentActivity() {
-  return requestJson(`${API_BASE_URL}/activity`);
+  return requestJson(`${getApiBaseUrl()}/activity`);
 }
 
 export function getUnresolvedOutboundActions() {
-  return requestJson(`${API_BASE_URL}/outbound-actions/unresolved`);
+  return requestJson(`${getApiBaseUrl()}/outbound-actions/unresolved`);
 }
 
 export function reconcileOutboundAction(id, outcome, providerReference) {
-  return requestJson(`${API_BASE_URL}/outbound-actions/${id}/reconciliation`, {
+  return requestJson(`${getApiBaseUrl()}/outbound-actions/${id}/reconciliation`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -140,19 +170,19 @@ export function reconcileOutboundAction(id, outcome, providerReference) {
 }
 
 export function generateDraft(id, provider) {
-  return requestJson(`${API_BASE_URL}/messages/${id}/draft?provider=${encodeURIComponent(provider)}`, {
+  return requestJson(`${getApiBaseUrl()}/messages/${id}/draft?provider=${encodeURIComponent(provider)}`, {
     method: 'POST'
   });
 }
 
 export function updateMessageStatus(id, status) {
-  return requestJson(`${API_BASE_URL}/messages/${id}/status?value=${encodeURIComponent(status)}`, {
+  return requestJson(`${getApiBaseUrl()}/messages/${id}/status?value=${encodeURIComponent(status)}`, {
     method: 'PATCH'
   });
 }
 
 export function sendWhatsAppMessage(id, phoneNumber) {
-  return requestJson(`${API_BASE_URL}/messages/${id}/whatsapp`, {
+  return requestJson(`${getApiBaseUrl()}/messages/${id}/whatsapp`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -163,7 +193,7 @@ export function sendWhatsAppMessage(id, phoneNumber) {
 }
 
 export function placeVoiceCall(id, phoneNumber) {
-  return requestJson(`${API_BASE_URL}/messages/${id}/call`, {
+  return requestJson(`${getApiBaseUrl()}/messages/${id}/call`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

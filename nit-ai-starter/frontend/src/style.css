@@ -874,3 +874,21 @@ body {
   border: 1px solid var(--border-subtle);
   display: block;
 }
+
+.public-backend-config {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.25));
+  background: var(--surface-subtle, rgba(15, 23, 42, 0.04));
+  font-size: 0.9rem;
+}
+
+.public-backend-config summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.public-backend-config .password-field-wrap {
+  margin-top: 8px;
+}
