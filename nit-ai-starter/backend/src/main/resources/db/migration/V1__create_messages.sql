@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS messages (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  sender VARCHAR(100) NOT NULL,
+  channel VARCHAR(50) NOT NULL,
+  message_text TEXT NOT NULL,
+  draft TEXT NULL,
+  status VARCHAR(20) NULL DEFAULT 'PENDING',
+  created_at DATETIME NULL,
+  PRIMARY KEY (id)
+);

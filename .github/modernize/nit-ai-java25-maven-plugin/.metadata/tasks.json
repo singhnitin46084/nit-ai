@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Tasks for the Java 25 runtime and Maven Spring Boot run-command plan.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-java-runtime-to-25",
+      "description": "Upgrade the backend Java runtime to Java 25",
+      "reason": "Java 25 is the explicitly requested target runtime.",
+      "requirements": "Upgrade the Java runtime and project build configuration to Java 25 exactly. Do not upgrade Spring Boot or other frameworks as part of this task. Inspect the backend project root and build configuration before modifying anything. Preserve existing application behavior and update relevant setup documentation to require Java 25. Validate the upgrade with the appropriate Maven build command.",
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-fix-spring-boot-maven-run-command",
+      "description": "Resolve the Spring Boot Maven run-command failure",
+      "reason": "The reported `mvn spring-boot:run` command cannot resolve the Spring Boot plugin prefix.",
+      "requirements": "In headless mode, first inspect and identify the actual project root, command working directory, and Maven build configuration before making changes. Reproduce or otherwise establish the cause of the reported plugin-prefix failure. Ensure `mvn spring-boot:run` works from the documented backend Maven project directory; correct the plugin declaration/configuration only if the inspection shows it is needed, since the current backend POM already declares `spring-boot-maven-plugin`. Update the relevant README/setup instructions to identify the correct directory and preserve existing application behavior. Validate with the appropriate Maven build and startup command, including `mvn spring-boot:run` from the documented directory.",
+      "dependencies": [
+        "001-upgrade-java-runtime-to-25"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "003-security-cve-remediation",
+      "description": "Scan and remediate dependency vulnerabilities",
+      "reason": "Security and CVE remediation is a standard task required by the plan-generation workflow.",
+      "requirements": "Scan the project's dependencies for known CVEs and remediate applicable vulnerabilities without changing the requested Java 25 target or expanding the modernization scope beyond dependency security. Rebuild and rescan to verify the result.",
+      "dependencies": [
+        "002-fix-spring-boot-maven-run-command"
+      ],
+      "skills": [
+        {
+          "name": "cve-remediation",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "nit-ai-java25-maven-plugin",
+    "projectName": "nit-ai-backend",
+    "language": "java",
+    "createdAt": "2026-12-27T11:01:46+05:30",
+    "version": "1.0"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "java.configuration.updateBuildConfiguration": "interactive",
+  "java.compile.nullAnalysis.mode": "automatic",
+  "java.jdt.ls.java.home": "C:\\Users\\thegr\\AppData\\Local\\jdks\\jdk-25.0.2",
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-25",
+      "path": "C:\\Users\\thegr\\AppData\\Local\\jdks\\jdk-25.0.2",
+      "default": true
+    },
+    {
+      "name": "JavaSE-21",
+      "path": "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot"
+    }
+  ],
+  "terminal.integrated.env.windows": {
+    "JAVA_HOME": "C:\\Users\\thegr\\AppData\\Local\\jdks\\jdk-25.0.2",
+    "PATH": "C:\\Users\\thegr\\AppData\\Local\\jdks\\jdk-25.0.2\\bin;${env:PATH}"
+  },
+  "maven.terminal.useJavaHome": true
+}

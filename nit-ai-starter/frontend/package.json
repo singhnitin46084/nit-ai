@@ -1,0 +1,22 @@
+{
+  "name": "nit-ai-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "test": "playwright test && playwright test --config=playwright.auth.config.js"
+  },
+  "dependencies": {
+    "@auth0/auth0-react": "^2.32.0",
+    "react": "latest",
+    "react-dom": "latest"
+  },
+  "devDependencies": {
+    "@playwright/test": "latest",
+    "@vitejs/plugin-react": "latest",
+    "vite": "latest"
+  }
+}
